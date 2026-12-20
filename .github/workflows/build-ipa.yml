@@ -145,4 +145,3 @@ jobs:
           name: ${{ inputs.ipa_name }}
           path: target/${{ inputs.app_dir }}/build/${{ inputs.ipa_name }}.ipa
           retention-days: 14
-```
