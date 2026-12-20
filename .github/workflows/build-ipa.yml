@@ -47,14 +47,10 @@ jobs:
         working-directory: target/${{ inputs.app_dir }}
         run: npm install
 
-      - name: Locate build scripts
-        run: |
-          find . -name expo -o -name create-stub-xcframework.sh
-
       - name: Fix build script permissions
         run: |
-          find . -type f -path "*/node_modules/.bin/expo" -exec chmod +x {} \;
-          find . -type f -name "create-stub-xcframework.sh" -exec chmod +x {} \;
+          find target/node_modules -type f -name "*.sh" -exec chmod +x {} \;
+          find target/node_modules/.bin -type f -exec chmod +x {} \; 2>/dev/null || true
 
       - name: Prebuild native iOS project
         working-directory: target/${{ inputs.app_dir }}
