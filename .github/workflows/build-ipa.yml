@@ -156,16 +156,9 @@ jobs:
           cd build
           zip -r "${{ inputs.ipa_name }}.ipa" Payload
 
-      - name: Prepare IPA artifact path
-        id: ipa_path
-        working-directory: target/${{ inputs.app_dir }}
-        run: |
-          echo "path=$(pwd)/build/${{ inputs.ipa_name }}.ipa" >> "$GITHUB_OUTPUT"
-
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
         with:
           name: ${{ inputs.ipa_name }}
-          path: ${{ steps.ipa_path.outputs.path }}
-          if-no-files-found: error
+          path: target/build/${{ inputs.ipa_name }}.ipa
           retention-days: 14
