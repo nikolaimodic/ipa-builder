@@ -49,7 +49,7 @@ jobs:
 
       - name: Prebuild native iOS project
         working-directory: target/${{ inputs.app_dir }}
-        run: npx expo prebuild --platform ios --non-interactive
+        run: node node_modules/expo/bin/cli prebuild --platform ios --non-interactive
 
       - name: Install CocoaPods dependencies
         working-directory: target/${{ inputs.app_dir }}/ios
