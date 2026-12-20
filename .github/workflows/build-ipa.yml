@@ -35,7 +35,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Select latest available Xcode
         run: |
@@ -52,14 +52,20 @@ jobs:
         working-directory: target/${{ inputs.app_dir }}
         run: |
           echo "Fixing executable permissions..."
-
+      
           find node_modules -type f -name "*.sh" -exec chmod +x {} \;
           find node_modules -type f -name "ExpoModulesMacros" -exec chmod +x {} \;
           find node_modules -type f -name "build-xcframework.sh" -exec chmod +x {} \;
           find node_modules -type f -name "create-stub-xcframework.sh" -exec chmod +x {} \;
-
+      
+          # Hermes compiler
+          find node_modules -type f -name "hermesc" -exec chmod +x {} \;
+      
           find node_modules/.bin -type f -exec chmod +x {} \; 2>/dev/null || true
-
+      
+          echo "Checking Hermes compiler..."
+          ls -la node_modules/hermes-compiler/hermesc/osx-bin/hermesc
+      
           echo "Permissions fixed."
 
       - name: Prebuild native iOS project
@@ -126,12 +132,12 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             CODE_SIGN_ENTITLEMENTS="" \
             AD_HOC_CODE_SIGNING_ALLOWED=YES \
-            build 2>&1 | tee build/xcodebuild.log
+            build 2>&1 | tee "$RUNNER_TEMP/xcodebuild.log"
 
           BUILD_STATUS=${PIPESTATUS[0]}
 
           echo "========== ACTUAL BUILD ERRORS =========="
-          grep -nE 'error:|fatal error:|BUILD FAILED|Permission denied|EACCES' build/xcodebuild.log | tail -n 80 || true
+          grep -nE 'error:|fatal error:|BUILD FAILED|Permission denied|EACCES' "$RUNNER_TEMP/xcodebuild.log" | tail -n 80 || true
 
           exit "$BUILD_STATUS"
 
