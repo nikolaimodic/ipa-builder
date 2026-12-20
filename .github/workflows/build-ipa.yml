@@ -156,8 +156,9 @@ jobs:
           cd build
           zip -r "${{ inputs.ipa_name }}.ipa" Payload
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
         with:
           name: ${{ inputs.ipa_name }}
-          path: target/${{ inputs.app_dir }}/build/${{ inputs.ipa_name }}.ipa
+          path: target/${{ inputs.app_dir == '.' && '' || format('{0}/', inputs.app_dir) }}build/${{ inputs.ipa_name }}.ipa
           retention-days: 14
